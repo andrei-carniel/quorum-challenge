@@ -8,7 +8,7 @@ Answers to the challenge questions are in [WRITEUP.md](WRITEUP.md).
 
 ## Requirements
 
-- Python 3.11 or newer (developed on 3.12, also tested on 3.13).
+- Python 3.11 or newer (the test suite passes on 3.11, 3.12 and 3.13).
 - No runtime dependencies. The program uses only the standard library (`csv`, `collections`, `dataclasses`, `logging`), so the join and aggregation logic is written out explicitly and covered by tests, instead of being delegated to a dataframe library.
 - Development tools (`pytest`, `pytest-cov`, `ruff`) are declared as the `dev` extra in `pyproject.toml`. There is no `requirements.txt` on purpose: with zero runtime dependencies it would only repeat `pyproject.toml`, and two sources for the same information tend to drift apart.
 
@@ -198,9 +198,9 @@ Every legislator in `legislators.csv` and every bill in `bills.csv` appears exac
 
 ### Complexity and scaling
 
-Time complexity is O(L + B + V + R), linear in the number of legislators, bills, votes and vote results. The analysis is in [WRITEUP.md](WRITEUP.md#1-time-complexity-and-tradeoffs).
+Time complexity is O(L + B + V + R), linear in the number of legislators (L), bills (B), votes (V) and vote results (R). The analysis is in [WRITEUP.md](WRITEUP.md#1-time-complexity-and-tradeoffs).
 
-Space complexity is also O(L + B + V + R), because all records are loaded into memory. Measured on Python 3.13, one `VoteResult` takes about 168 bytes in memory, against about 28 bytes per row on disk:
+Space complexity is also O(L + B + V + R), because all records are loaded into memory. Measured on Python 3.11, 3.12 and 3.13 (same result on all three), one `VoteResult` takes about 168 bytes in memory, against about 28 bytes per row on disk:
 
 | Vote results | Approximate memory |
 |---|---|

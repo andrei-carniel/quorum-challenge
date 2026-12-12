@@ -4,6 +4,8 @@ Setup, design decisions, data contract and test strategy are in [README.md](READ
 
 ## 1. Time complexity and tradeoffs
 
+> Discuss your solution's time complexity. What tradeoffs did you make?
+
 Let L, B, V and R be the number of legislators, bills, votes and vote results.
 
 **Overall: O(L + B + V + R) time**, linear in the size of the input.
@@ -27,12 +29,14 @@ Space is also O(L + B + V + R). The README has measurements (about 168 bytes per
 
 ## 2. Supporting future columns such as "Bill Voted On Date" or "Co-Sponsors"
 
+> How would you change your solution to account for future columns that might be requested, such as "Bill Voted On Date" or "Co-Sponsors"?
+
 The extension point is the report dataclass in `models.py`: its fields define the CSV columns, and `writer.py` derives the header from them. A new column means a new field, the logic that fills it in `counting.py`, and its tests. The loader, validation and writer only change when a new input is involved.
 
 **Bill Voted On Date.** The date belongs to a `Vote`, not to a `Bill`, because a bill can be voted on several times. Steps:
 
-1. Add `date` to the `Vote` model and parse it in `load_votes` (validated as an ISO date, like the other typed fields).
-2. Add `voted_on_date` to `BillSummary` and fill it from the bill's vote.
+1. Add `date: datetime.date` to the `Vote` model. In `votes.csv` the value would be an ISO 8601 date (`YYYY-MM-DD`, e.g. `2021-11-05`), which avoids the ambiguity between U.S. `MM/DD/YYYY` and other `DD/MM/YYYY` conventions. A new `_Row.date()` accessor would parse it with `date.fromisoformat`, and an invalid or missing date would be rejected with file, line and field, like the other typed fields.
+2. Add `voted_on_date: datetime.date | None` to `BillSummary` and fill it from the bill's vote through the existing `vote → bill` index. It is written back as `YYYY-MM-DD`, and left empty for a bill that was never voted on.
 
 With at most one vote per bill this is direct. With several votes it becomes a product decision rather than a coding one: show the most recent vote, or move to one row per vote (in which case the support and opposition counts should also be per vote). I would confirm that with the team before implementing.
 
@@ -48,6 +52,8 @@ In real data, co-sponsors join and withdraw over time, so a complete model would
 Derived columns, such as a support percentage, need no new input at all: they are computed in `counting.py` from the existing counts.
 
 ## 3. Generating CSVs for a given list of legislators or bills
+
+> How would you change your solution if instead of receiving CSVs of data, you were given a list of legislators or bills that you should generate a CSV for?
 
 The counting rules would not change: they are pure functions over records, so they work the same on a subset.
 
@@ -65,6 +71,8 @@ At that point the tool becomes a service, and the operational concerns that are 
 
 ## 4. Time spent
 
+> How long did you spend working on the assignment?
+
 About 3 hours, from 14:00 to roughly 17:00 (Brasília time), covering data exploration, implementation, tests and documentation. Setting up the development environment the evening before is not included.
 
 I used an AI assistant (Claude) as a pair programmer for drafting code, tests and documentation. I reviewed every decision, ran the tests myself, deliberately broke the business rules to confirm the tests catch it, and can explain each part of the solution.
@@ -77,3 +85,4 @@ I used an AI assistant (Claude) as a pair programmer for drafting code, tests an
 - **Clarify the multiple-votes-per-bill rule** with the product team, since it affects both the counts and the "Bill Voted On Date" column.
 - **Source adapters:** if data came from several sources, one adapter per source converting to the same models, so validation and counting stay unchanged.
 - **Team workflow:** this was a short, single-author task, so I committed directly to the default branch in small steps. With a team, I would use feature branches, pull requests and required CI checks.
+- **If this grew into a product:** move the data into a relational database (as in question 3) so it can be queried and kept over time, and feed a dashboard from it. Before building either, I would confirm who the users are and which questions they need answered, since that decides the schema, the indexes and what the dashboard shows.
