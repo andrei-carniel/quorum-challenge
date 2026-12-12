@@ -12,3 +12,6 @@ dist/
 .coverage
 htmlcov/
 .ruff_cache/
+
+# Local run logs
+logs/
