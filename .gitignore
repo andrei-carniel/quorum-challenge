@@ -1,5 +1,14 @@
+# Virtual environment
 .venv/
+
+# Python bytecode and packaging
 __pycache__/
+*.egg-info/
+build/
+dist/
+
+# Test, coverage and lint caches
 .pytest_cache/
 .coverage
 htmlcov/
+.ruff_cache/
