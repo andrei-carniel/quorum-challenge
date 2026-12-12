@@ -158,12 +158,21 @@ Input (all files are required and must have a header row):
 | | `vote_id` | integer | required; must exist in `votes.csv` (error) |
 | | `vote_type` | integer | required; `1` (yea) or `2` (nay), anything else is an error |
 
-Output:
+Output (columns in this exact order):
 
-| Report | Columns |
-|---|---|
-| `legislators-support-oppose-count.csv` | `id`, `name`, `num_supported_bills`, `num_opposed_bills` |
-| `bills.csv` | `id`, `title`, `supporter_count`, `opposer_count`, `primary_sponsor` |
+| Report | Column | Type | Description |
+|---|---|---|---|
+| `legislators-support-oppose-count.csv` | `id` | integer | The id of the legislator |
+| | `name` | string | The name of the legislator |
+| | `num_supported_bills` | integer | Number of distinct bills the legislator voted yea on (0 if none) |
+| | `num_opposed_bills` | integer | Number of distinct bills the legislator voted nay on (0 if none) |
+| `bills.csv` | `id` | integer | The id of the bill |
+| | `title` | string | The title of the bill |
+| | `supporter_count` | integer | Number of distinct legislators who voted yea on the bill (0 if never voted on) |
+| | `opposer_count` | integer | Number of distinct legislators who voted nay on the bill (0 if never voted on) |
+| | `primary_sponsor` | string | Name of the primary sponsor, or `Unknown` if the sponsor is not in `legislators.csv` |
+
+Every legislator in `legislators.csv` and every bill in `bills.csv` appears exactly once, in the order of the input file.
 
 ## Design decisions
 
